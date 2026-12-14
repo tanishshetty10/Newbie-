@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luminary — Mood & Emotional Wellness</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=DM+Sans:wght@300;400;500;600&family=Caveat:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/luminary.css">
+</head>
+<body>
+
+<!-- Mood ambient background -->
+<div id="mood-ambient"></div>
+
+<button class="hamburger" onclick="toggleSidebar()">☰</button>
+<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="logo">
+      <h1>Luminary</h1>
+      <p>Emotional Wellness</p>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">Main</div>
+      <div class="nav-item active" onclick="showPage('log')"><span class="nav-icon">✦</span> Log Mood</div>
+      <div class="nav-item" onclick="showPage('timeline')"><span class="nav-icon">◈</span> Timeline</div>
+      <div class="nav-item" onclick="showPage('calendar')"><span class="nav-icon">◻</span> Calendar</div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">Insights</div>
+      <div class="nav-item" onclick="showPage('summary')"><span class="nav-icon">◉</span> Weekly Summary</div>
+      <div class="nav-item" onclick="showPage('insights')"><span class="nav-icon">◈</span> Insights & Trends</div>
+      <div class="nav-item" onclick="showPage('analytics')"><span class="nav-icon">⬡</span> Analytics</div>
+    </div>
+
+    <div class="sidebar-footer">
+      <!-- Theme Toggle -->
+      <div class="theme-toggle" onclick="toggleTheme()">
+        <span id="theme-icon">☀️</span>
+        <div class="toggle-track"><div class="toggle-knob"></div></div>
+        <span id="theme-label" style="font-size:13px;color:var(--muted);">Light</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);padding:8px 0 0;">Your data stays local 🔒</div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ── LOG PAGE ── -->
+    <div class="page active" id="page-log">
+      <div class="page-header">
+        <h2>How are you <em>feeling</em> today?</h2>
+        <p>Check in with yourself — write first, then choose your mood.</p>
+      </div>
+
+      <!-- 1. Quick Note + Date row -->
+      <div class="grid-2" style="margin-bottom:0;">
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-title"><span>◎</span> Quick Note</div>
+          <div class="form-group" style="margin-bottom:12px;">
+            <label class="form-label">What's on your mind?</label>
+            <input type="text" id="quick-note" placeholder="A brief thought for today…" maxlength="120">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label">Date</label>
+            <input type="date" id="entry-date">
+          </div>
+        </div>
+
+        <!-- 2. Paper Reflection (right column) -->
+        <div class="paper-card">
+          <div class="paper-header">
+            <span class="pen-icon">🖊️</span>
+            <span class="paper-title-text">Today's Reflection</span>
+            <span class="paper-date-label" id="paper-date-display"></span>
+          </div>
+          <div class="paper-inner">
+            <textarea id="reflection-text" placeholder="Dear diary… write freely about your day, your feelings, your thoughts. This is your space." rows="6"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Mood Selection below -->
+      <div class="card" style="margin-top:20px;">
+        <div class="card-title"><span>◐</span> Select Your Mood</div>
+        <div class="mood-grid">
+          <button class="mood-btn" data-mood="Joy" onclick="selectMood('Joy')"> <span class="emoji">😊</span>Joy</button>
+          <button class="mood-btn" data-mood="Calm" onclick="selectMood('Calm')"> <span class="emoji">😌</span>Calm</button>
+          <button class="mood-btn" data-mood="Sad" onclick="selectMood('Sad')"> <span class="emoji">😢</span>Sad</button>
+          <button class="mood-btn" data-mood="Angry" onclick="selectMood('Angry')"> <span class="emoji">😠</span>Angry</button>
+          <button class="mood-btn" data-mood="Anxious" onclick="selectMood('Anxious')"> <span class="emoji">😰</span>Anxious</button>
+          <button class="mood-btn" data-mood="Neutral" onclick="selectMood('Neutral')"> <span class="emoji">😐</span>Neutral</button>
+          <button class="mood-btn" data-mood="Excited" onclick="selectMood('Excited')"> <span class="emoji">🤩</span>Excited</button>
+          <button class="mood-btn" data-mood="Grateful" onclick="selectMood('Grateful')"><span class="emoji">🙏</span>Grateful</button>
+        </div>
+        <div class="intensity-wrap">
+          <div class="intensity-label">Intensity <span id="intensity-val">5</span><span style="font-size:14px;color:var(--muted);font-weight:400;">/10</span></div>
+          <input type="range" min="1" max="10" value="5" id="intensity-slider" oninput="document.getElementById('intensity-val').textContent=this.value">
+        </div>
+      </div>
+
+      <div style="display:flex;gap:12px;margin-top:4px;">
+        <button class="btn btn-primary" onclick="saveEntry()">✦ Save Entry</button>
+        <button class="btn btn-ghost" onclick="clearForm()">Clear</button>
+      </div>
+
+      <div class="card" style="margin-top:24px;">
+        <div class="card-title"><span>◈</span> Recent Entries</div>
+        <div id="recent-entries-preview"></div>
+      </div>
+    </div>
+
+    <!-- ── TIMELINE PAGE ── -->
+    <div class="page" id="page-timeline">
+      <div class="page-header">
+        <h2>Mood <em>Timeline</em></h2>
+        <p>Your emotional journey, chronologically.</p>
+      </div>
+      <div class="filter-bar">
+        <button class="filter-chip active" onclick="setFilter('all',this)">All</button>
+        <button class="filter-chip" onclick="setFilter('Joy',this)">😊 Joy</button>
+        <button class="filter-chip" onclick="setFilter('Calm',this)">😌 Calm</button>
+        <button class="filter-chip" onclick="setFilter('Sad',this)">😢 Sad</button>
+        <button class="filter-chip" onclick="setFilter('Angry',this)">😠 Angry</button>
+        <button class="filter-chip" onclick="setFilter('Anxious',this)">😰 Anxious</button>
+        <button class="filter-chip" onclick="setFilter('Neutral',this)">😐 Neutral</button>
+        <button class="filter-chip" onclick="setFilter('Excited',this)">🤩 Excited</button>
+        <button class="filter-chip" onclick="setFilter('Grateful',this)">🙏 Grateful</button>
+      </div>
+      <div class="card"><div id="timeline-list"></div></div>
+    </div>
+
+    <!-- ── CALENDAR PAGE ── -->
+    <div class="page" id="page-calendar">
+      <div class="page-header">
+        <h2>Mood <em>Calendar</em></h2>
+        <p>Visualize your emotional patterns at a glance.</p>
+      </div>
+      <div class="card">
+        <div class="cal-header">
+          <button class="cal-nav" onclick="changeCalMonth(-1)">‹</button>
+          <span class="cal-month" id="cal-month-label"></span>
+          <button class="cal-nav" onclick="changeCalMonth(1)">›</button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+      <div class="card" style="margin-top:0;">
+        <div class="card-title"><span>◉</span> Mood Legend</div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;">
+          <span class="mood-badge" style="background:var(--joy-bg);color:var(--joy);">😊 Joy</span>
+          <span class="mood-badge" style="background:var(--calm-bg);color:var(--calm);">😌 Calm</span>
+          <span class="mood-badge" style="background:var(--sad-bg);color:var(--sad);">😢 Sad</span>
+          <span class="mood-badge" style="background:var(--angry-bg);color:var(--angry);">😠 Angry</span>
+          <span class="mood-badge" style="background:var(--anxious-bg);color:var(--anxious);">😰 Anxious</span>
+          <span class="mood-badge" style="background:var(--neutral-bg);color:var(--neutral);">😐 Neutral</span>
+          <span class="mood-badge" style="background:var(--excited-bg);color:var(--excited);">🤩 Excited</span>
+          <span class="mood-badge" style="background:var(--grateful-bg);color:var(--grateful);">🙏 Grateful</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SUMMARY PAGE ── -->
+    <div class="page" id="page-summary">
+      <div class="page-header">
+        <h2>Weekly <em>Summary</em></h2>
+        <p>Your emotional patterns from the past 7 days.</p>
+      </div>
+      <div class="grid-4" id="summary-stats"></div>
+      <div class="grid-2" style="margin-top:20px;">
+        <div class="card">
+          <div class="card-title"><span>◈</span> Mood Distribution</div>
+          <div id="mood-distribution"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>⬡</span> Daily Mood Pulse</div>
+          <div class="wave-chart-container" id="wave-chart-container">
+            <svg id="wave-svg" class="wave-chart-svg" height="160"></svg>
+            <div class="wave-tooltip" id="wave-tooltip"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── INSIGHTS PAGE ── -->
+    <div class="page" id="page-insights">
+      <div class="page-header">
+        <h2>Insights & <em>Trends</em></h2>
+        <p>Rule-based analysis of your emotional patterns.</p>
+      </div>
+      <div id="mood-prediction"></div>
+      <div class="card">
+        <div class="card-title"><span>◉</span> Trend Analysis</div>
+        <div id="trend-analysis"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>◈</span> Emotional Volatility Index</div>
+        <div id="volatility-section"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>◇</span> Personal Insights</div>
+        <div id="insights-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>⬡</span> Keyword Correlations</div>
+        <div id="keyword-correlations"></div>
+      </div>
+    </div>
+
+    <!-- ── ANALYTICS PAGE ── -->
+    <div class="page" id="page-analytics">
+      <div class="page-header">
+        <h2>Deep <em>Analytics</em></h2>
+        <p>Word frequency, sentiment scoring, and temporal patterns.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>◐</span> Word Frequency Cloud</div>
+          <div class="word-cloud" id="word-cloud"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>◉</span> Sentiment Scoring</div>
+          <div id="sentiment-analysis"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>⬡</span> Monthly Mood Trend</div>
+        <div class="wave-chart-container" id="monthly-wave-container">
+          <svg id="monthly-wave-svg" class="wave-chart-svg" height="160"></svg>
+          <div class="wave-tooltip" id="monthly-tooltip"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>◈</span> Export Report</div>
+        <div style="margin-bottom:16px;color:var(--muted);font-size:14px;">Generate a comprehensive report of your mood data.</div>
+        <button class="btn btn-primary" onclick="exportReport()">📄 Download Report</button>
+        <button class="btn btn-ghost" style="margin-left:12px;" onclick="clearAllData()">🗑 Clear All Data</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/luminary.js"></script>
+</body>
+</html>
